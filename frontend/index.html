@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Product Intelligence Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;color:#1a1a2e}
+:root{--primary:#1e3a5f;--accent:#e63946;--success:#2a9d8f;--warn:#f4a261;--info:#457b9d;--border:#dee2e6}
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--primary);color:#fff;display:flex;flex-direction:column;position:fixed;height:100vh;overflow-y:auto}
+.sidebar-logo{padding:18px 14px;border-bottom:1px solid rgba(255,255,255,.15)}
+.sidebar-logo h2{font-size:14px;font-weight:700;color:#fff;line-height:1.4}
+.sidebar-logo span{font-size:11px;opacity:.6}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer;font-size:13px;color:rgba(255,255,255,.8);transition:.15s}
+.nav-item:hover,.nav-item.active{background:rgba(255,255,255,.13);color:#fff}
+.nav-badge{background:var(--accent);color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:auto}
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 22px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar h1{font-size:17px;font-weight:600;color:var(--primary)}
+.content{padding:22px}
+.card{background:#fff;border-radius:10px;border:1px solid var(--border);padding:18px;margin-bottom:14px}
+.card-title{font-size:14px;font-weight:600;color:var(--primary);margin-bottom:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center}
+.stat .v{font-size:26px;font-weight:700}
+.stat .l{font-size:11px;color:#666;margin-top:3px}
+.sev{display:inline-flex;align-items:center;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.HIGH{background:#fde8e8;color:#c0392b}.MEDIUM{background:#fef3cd;color:#d97706}.LOW{background:#e8f5e9;color:#388e3c}
+.COMPLETED{background:#e8f5e9;color:#388e3c}.FAILED{background:#fde8e8;color:#c0392b}
+.RUNNING{background:#e3f2fd;color:#1976d2}.PENDING{background:#f3e5f5;color:#7b1fa2}
+.PARTIALLY_COMPLETED{background:#fff3e0;color:#e65100}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f8f9fa;padding:9px 11px;text-align:left;font-weight:600;color:#555;border-bottom:2px solid var(--border)}
+td{padding:9px 11px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+tr:hover td{background:#fafbfc}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:500;transition:.15s}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:#16305a}
+.btn-success{background:var(--success);color:#fff}.btn-success:hover{opacity:.9}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-ghost{background:#fff;border:1px solid var(--border);color:#555}.btn-ghost:hover{background:#f0f2f5}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{padding:7px 11px;border:1px solid var(--border);border-radius:6px;font-size:13px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--primary)}
+label{font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:3px}
+.fg{display:flex;flex-direction:column;margin-bottom:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dropzone{border:2px dashed var(--border);border-radius:8px;padding:28px;text-align:center;cursor:pointer;transition:.2s;background:#fafbfc}
+.dropzone:hover{border-color:var(--primary);background:#eef2f7}
+.dropzone p{font-size:13px;color:#888;margin-top:6px}
+.prog-wrap{background:#e9ecef;border-radius:6px;height:7px;margin-top:6px}
+.prog-bar{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--primary),var(--info));transition:width .4s}
+.alert-item{display:flex;gap:10px;padding:11px;border-radius:8px;border-left:4px solid;margin-bottom:8px}
+.alert-item.HIGH{background:#fff5f5;border-color:var(--accent)}
+.alert-item.MEDIUM{background:#fffbf0;border-color:var(--warn)}
+.alert-item.LOW{background:#f0faf9;border-color:var(--success)}
+.empty{text-align:center;padding:44px;color:#bbb;font-size:14px}
+.chip{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;background:#e9ecef;color:#555;margin:2px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--border);border-radius:6px;margin-bottom:12px}
+.toggle-wrap{position:relative;width:42px;height:22px;display:inline-block}
+.toggle-wrap input{opacity:0;width:0;height:0;position:absolute}
+.slider{position:absolute;top:0;left:0;right:0;bottom:0;background:#ccc;border-radius:22px;cursor:pointer;transition:.3s}
+.slider:before{content:'';position:absolute;width:18px;height:18px;left:2px;bottom:2px;background:#fff;border-radius:50%;transition:.3s}
+.toggle-wrap input:checked+.slider{background:var(--primary)}
+.toggle-wrap input:checked+.slider:before{transform:translateX(20px)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border-radius:10px;padding:22px;width:460px;max-width:94vw;max-height:88vh;overflow-y:auto}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:14px;color:var(--primary)}
+.toast-wrap{position:fixed;bottom:18px;right:18px;z-index:300;display:flex;flex-direction:column;gap:7px}
+.toast{padding:11px 16px;border-radius:8px;color:#fff;font-size:13px;min-width:200px}
+.toast.success{background:var(--success)}.toast.error{background:var(--accent)}.toast.info{background:var(--info)}
+.score-bar{background:#e9ecef;border-radius:4px;height:5px;width:100%;margin-top:3px}
+.detail-grid{display:grid;grid-template-columns:3fr 2fr;gap:14px}
+.attr-row{display:flex;gap:8px;margin-bottom:7px;font-size:13px;align-items:flex-start}
+.attr-key{font-weight:600;color:#666;min-width:110px;flex-shrink:0}
+.filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.filters input,.filters select{width:auto}
+code{background:#f4f4f4;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <h2>📊 Product Intelligence</h2>
+      <span>Flipkart Seller Dashboard</span>
+    </div>
+    <div id="nav"></div>
+    <div style="padding:14px;border-top:1px solid rgba(255,255,255,.1);font-size:10px;opacity:.4;margin-top:auto">v1.0 · Quantacus 2026</div>
+  </nav>
+  <div class="main">
+    <div class="topbar">
+      <h1 id="page-title">Upload Product Data</h1>
+      <div id="alert-badge" style="font-size:12px;color:var(--accent);font-weight:600"></div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+const API = 'http://localhost:8000';
+let currentPage = 'upload';
+let selectedSku = null;
+let unreadCount = 0;
+
+// ── Utils ─────────────────────────────────────────────────────────────────────
+async function api(path, opts={}) {
+  const r = await fetch(API + path, opts);
+  if (!r.ok) { const e = await r.json().catch(()=>({detail:r.statusText})); throw new Error(e.detail||r.statusText); }
+  return r.json();
+}
+
+function toast(msg, type='info') {
+  const d = document.createElement('div');
+  d.className = `toast ${type}`; d.textContent = msg;
+  document.getElementById('toasts').appendChild(d);
+  setTimeout(()=>d.remove(), 3500);
+}
+
+function sev(s) { return `<span class="sev ${s}">${s}</span>`; }
+
+function scoreColor(s) { return s>=70?'var(--success)':s>=40?'var(--warn)':'var(--accent)'; }
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+const NAV = [
+  {id:'upload', icon:'📤', label:'Upload'},
+  {id:'jobs',   icon:'⚙️', label:'Jobs'},
+  {id:'dashboard', icon:'📊', label:'Dashboard'},
+  {id:'products',  icon:'📦', label:'Products'},
+  {id:'competitors',icon:'💰',label:'Competitor Prices'},
+  {id:'alerts', icon:'🔔', label:'Alerts'},
+];
+const PAGE_TITLES = {upload:'Upload Product Data',jobs:'Processing Jobs',dashboard:'Quality Dashboard',products:'Products',competitors:'Competitor Prices',alerts:'Alerts & Notifications',detail:'Product Detail'};
+
+function renderNav() {
+  document.getElementById('nav').innerHTML = NAV.map(n =>
+    `<div class="nav-item ${currentPage===n.id||currentPage==='detail'&&n.id==='products'?'active':''}" onclick="navigate('${n.id}')">
+      ${n.icon} ${n.label}
+      ${n.id==='alerts'&&unreadCount>0?`<span class="nav-badge">${unreadCount}</span>`:''}
+    </div>`
+  ).join('');
+  document.getElementById('page-title').textContent = PAGE_TITLES[currentPage]||'';
+  document.getElementById('alert-badge').textContent = unreadCount>0?`🔔 ${unreadCount} unread`:'';
+}
+
+function navigate(page, sku=null) {
+  currentPage = page; selectedSku = sku||selectedSku;
+  renderNav();
+  const pages = {upload:renderUpload,jobs:renderJobs,dashboard:renderDashboard,products:renderProducts,competitors:renderCompetitors,alerts:renderAlerts,detail:()=>renderDetail(selectedSku)};
+  (pages[page]||renderUpload)();
+}
+
+// ── UPLOAD ────────────────────────────────────────────────────────────────────
+let uploadMode = 'video'; let enhanceTitle = false;
+
+function renderUpload() {
+  document.getElementById('content').innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap">
+      <button class="btn ${uploadMode==='video'?'btn-primary':'btn-ghost'}" onclick="setUploadMode('video')">📹 Product Video</button>
+      <button class="btn ${uploadMode==='csv'?'btn-primary':'btn-ghost'}" onclick="setUploadMode('csv')">📄 Product CSV</button>
+      <button class="btn ${uploadMode==='competitor'?'btn-primary':'btn-ghost'}" onclick="setUploadMode('competitor')">💰 Competitor Prices</button>
+      <button class="btn btn-success" style="margin-left:auto" onclick="seedDemo()">🌱 Load Demo Data</button>
+    </div>
+    ${uploadMode==='video'?videoForm():uploadMode==='csv'?csvForm():compForm()}
+  `;
+}
+
+function setUploadMode(m) { uploadMode=m; renderUpload(); }
+
+function videoForm() { return `
+  <div class="card">
+    <div class="card-title">📹 Upload Product Video</div>
+    <p style="font-size:13px;color:#666;margin-bottom:14px">Upload a short product video. The system will simulate AI-based product information extraction. If extraction is incomplete, use the CSV fallback.</p>
+    <div class="dropzone" onclick="document.getElementById('vf').click()">
+      <input type="file" id="vf" accept="video/*" style="display:none" onchange="updateLabel('vf','vlabel')"/>
+      <div style="font-size:28px">📁</div>
+      <p id="vlabel">Click to select a product video (MP4, MOV, AVI)</p>
+    </div>
+    <div class="toggle-row" style="margin-top:14px">
+      <div>
+        <div style="font-weight:600;font-size:13px">Enhance Product Title?</div>
+        <div style="font-size:12px;color:#666">Generate improved SEO-optimised title from attributes + keywords</div>
+      </div>
+      <label class="toggle-wrap">
+        <input type="checkbox" id="et" ${enhanceTitle?'checked':''} onchange="enhanceTitle=this.checked"/>
+        <span class="slider"></span>
+      </label>
+    </div>
+    <button class="btn btn-primary" style="margin-top:14px" onclick="uploadVideo()">🚀 Upload & Process</button>
+  </div>`; }
+
+function csvForm() { return `
+  <div class="card">
+    <div class="card-title">📄 Upload Product Feed CSV</div>
+    <p style="font-size:13px;color:#666;margin-bottom:14px">Required columns: <code>sku_id, product_title, brand, category, price, mrp, availability</code><br>Optional: description, image_url, product_url, color, size, material</p>
+    <div class="dropzone" onclick="document.getElementById('cf').click()">
+      <input type="file" id="cf" accept=".csv,text/csv" style="display:none" onchange="updateLabel('cf','clabel')"/>
+      <div style="font-size:28px">📁</div>
+      <p id="clabel">Click to select a product CSV file</p>
+    </div>
+    <button class="btn btn-primary" style="margin-top:14px" onclick="uploadCSV()">📤 Upload CSV</button>
+  </div>`; }
+
+function compForm() { return `
+  <div class="card">
+    <div class="card-title">💰 Upload Competitor Price CSV</div>
+    <p style="font-size:13px;color:#666;margin-bottom:14px">Required columns: <code>sku_id, platform, competitor_price</code><br>Optional: product_name, competitor_url, currency, last_checked_at</p>
+    <div class="dropzone" onclick="document.getElementById('ccf').click()">
+      <input type="file" id="ccf" accept=".csv,text/csv" style="display:none" onchange="updateLabel('ccf','cclabel')"/>
+      <div style="font-size:28px">📁</div>
+      <p id="cclabel">Click to select a competitor prices CSV</p>
+    </div>
+    <button class="btn btn-primary" style="margin-top:14px" onclick="uploadCompCSV()">📤 Upload Competitor Prices</button>
+  </div>`; }
+
+function updateLabel(inputId, labelId) {
+  const f = document.getElementById(inputId)?.files[0];
+  if(f) document.getElementById(labelId).textContent = '✅ ' + f.name;
+}
+
+async function uploadVideo() {
+  const f = document.getElementById('vf')?.files[0];
+  if(!f){toast('Please select a video file','error');return;}
+  const fd = new FormData(); fd.append('file',f); fd.append('enhance_title', enhanceTitle?'true':'false');
+  try{ const r=await api('/upload-video',{method:'POST',body:fd}); toast('Job created: '+r.job_id.slice(0,8)+'…','success'); navigate('jobs'); }
+  catch(e){toast(e.message,'error');}
+}
+
+async function uploadCSV() {
+  const f = document.getElementById('cf')?.files[0];
+  if(!f){toast('Please select a CSV file','error');return;}
+  const fd = new FormData(); fd.append('file',f);
+  try{ const r=await api('/upload-products-csv',{method:'POST',body:fd}); toast('CSV job created','success'); navigate('jobs'); }
+  catch(e){toast(e.message,'error');}
+}
+
+async function uploadCompCSV() {
+  const f = document.getElementById('ccf')?.files[0];
+  if(!f){toast('Please select a competitor CSV','error');return;}
+  const fd = new FormData(); fd.append('file',f);
+  try{ await api('/competitor-prices/upload',{method:'POST',body:fd}); toast('Competitor CSV uploaded','success'); navigate('jobs'); }
+  catch(e){toast(e.message,'error');}
+}
+
+async function seedDemo() {
+  try{ const r=await api('/seed-demo-data',{method:'POST'}); toast(r.message,'success'); navigate('dashboard'); }
+  catch(e){toast(e.message,'error');}
+}
+
+// ── JOBS ──────────────────────────────────────────────────────────────────────
+let jobsTimer = null;
+function renderJobs() {
+  document.getElementById('content').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <b style="font-size:15px;color:var(--primary)">Processing Jobs</b>
+      <button class="btn btn-ghost btn-sm" onclick="loadJobs()">↻ Refresh</button>
+    </div>
+    <div id="jobs-body"><div class="empty">Loading…</div></div>`;
+  loadJobs();
+  if(jobsTimer) clearInterval(jobsTimer);
+  jobsTimer = setInterval(()=>{ if(currentPage==='jobs') loadJobs(); else clearInterval(jobsTimer); }, 3000);
+}
+
+async function loadJobs() {
+  try {
+    const r = await api('/jobs');
+    const jobs = r.jobs||[];
+    if(!jobs.length){ document.getElementById('jobs-body').innerHTML='<div class="empty">No jobs yet. Upload a video or CSV to get started.</div>'; return; }
+    document.getElementById('jobs-body').innerHTML = `
+      <div class="card" style="padding:0;overflow-x:auto">
+      <table><thead><tr><th>Job ID</th><th>Type</th><th>Status</th><th>Progress</th><th>Started</th><th>Details</th></tr></thead>
+      <tbody>${jobs.map(j=>`<tr>
+        <td><code>${j.job_id.slice(0,12)}…</code></td>
+        <td><span class="chip">${j.type}</span></td>
+        <td>${sev(j.status)}</td>
+        <td style="min-width:120px"><div style="font-size:11px">${j.progress}%</div><div class="prog-wrap"><div class="prog-bar" style="width:${j.progress}%"></div></div></td>
+        <td style="font-size:12px;color:#666">${j.started_at?new Date(j.started_at).toLocaleTimeString():'-'}</td>
+        <td style="font-size:12px">${j.error?`<span style="color:var(--accent)">${esc(j.error)}</span>`:j.metadata?.sku_id?`<span style="color:var(--success)">SKU: ${j.metadata.sku_id}</span>`:j.metadata?.processed!==undefined?`${j.metadata.processed} ok, ${j.metadata.failed} failed`:''}</td>
+      </tr>`).join('')}</tbody></table></div>`;
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDashboard() {
+  document.getElementById('content').innerHTML = '<div class="empty">Loading dashboard…</div>';
+  api('/dashboard/quality-summary').then(d=>{
+    if(!d.total_products){ document.getElementById('content').innerHTML=`<div class="empty">📊<br><br>${d.message||'No products yet.'}</div>`; return; }
+    const ic=d.issue_counts||{};
+    document.getElementById('content').innerHTML = `
+      <b style="font-size:15px;color:var(--primary);display:block;margin-bottom:14px">Product Quality Dashboard</b>
+      <div class="stat-grid">
+        <div class="stat"><div class="v" style="color:var(--success)">${d.total_products}</div><div class="l">Total Products</div></div>
+        <div class="stat"><div class="v" style="color:${scoreColor(d.average_quality_score)}">${d.average_quality_score}</div><div class="l">Avg Quality Score</div></div>
+        <div class="stat"><div class="v" style="color:var(--accent)">${ic.HIGH||0}</div><div class="l">HIGH Issues</div></div>
+        <div class="stat"><div class="v" style="color:var(--warn)">${ic.MEDIUM||0}</div><div class="l">MEDIUM Issues</div></div>
+        <div class="stat"><div class="v" style="color:#888">${ic.LOW||0}</div><div class="l">LOW Issues</div></div>
+        <div class="stat"><div class="v" style="color:var(--accent)">${d.weak_listing_count}</div><div class="l">Weak Listings</div></div>
+        <div class="stat"><div class="v" style="color:var(--accent)">${d.missing_image_count}</div><div class="l">Missing Images</div></div>
+        <div class="stat"><div class="v" style="color:var(--accent)">${d.invalid_price_count}</div><div class="l">Invalid Prices</div></div>
+        <div class="stat"><div class="v" style="color:var(--warn)">${d.out_of_stock_count}</div><div class="l">Out of Stock</div></div>
+        <div class="stat"><div class="v" style="color:var(--accent)">${d.unread_alerts}</div><div class="l">Unread Alerts</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card">
+          <div class="card-title">Issues by Severity</div>
+          <div style="display:flex;gap:20px;justify-content:center;padding:16px 0">
+            ${[['HIGH','var(--accent)'],['MEDIUM','var(--warn)'],['LOW','#888']].map(([s,c])=>`<div style="text-align:center"><div style="font-size:36px;font-weight:700;color:${c}">${ic[s]||0}</div><div style="font-size:12px;color:#666">${s}</div></div>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Products by Category</div>
+          ${Object.entries(d.products_by_category||{}).map(([k,v])=>`
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px">
+              <span>${k}</span>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div style="width:80px;background:#e9ecef;border-radius:4px;height:7px"><div style="width:${Math.min(100,(v/d.total_products)*100)}%;height:100%;background:var(--primary);border-radius:4px"></div></div>
+                <span style="font-weight:600;min-width:20px;text-align:right">${v}</span>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }).catch(e=>toast(e.message,'error'));
+}
+
+// ── PRODUCTS LIST ─────────────────────────────────────────────────────────────
+let prodFilter = {sev:'',cat:'',q:''};
+function renderProducts() {
+  document.getElementById('content').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <b style="font-size:15px;color:var(--primary)">Products</b>
+    </div>
+    <div class="filters">
+      <input placeholder="Search SKU / title / brand…" style="width:200px" oninput="prodFilter.q=this.value;filterProds()" value="${esc(prodFilter.q)}"/>
+      <select onchange="prodFilter.sev=this.value;loadProds()">
+        <option value="">All Severities</option>
+        ${['HIGH','MEDIUM','LOW'].map(s=>`<option ${prodFilter.sev===s?'selected':''} value="${s}">${s}</option>`).join('')}
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="prodFilter={sev:'',cat:'',q:''};loadProds()">Clear</button>
+    </div>
+    <div id="prods-body"><div class="empty">Loading…</div></div>`;
+  loadProds();
+}
+
+let allProds = [];
+async function loadProds() {
+  try {
+    let url = '/products'; const p=[];
+    if(prodFilter.sev) p.push('severity='+prodFilter.sev);
+    if(p.length) url+='?'+p.join('&');
+    const r = await api(url); allProds = r.products||[]; filterProds();
+  } catch(e){toast(e.message,'error');}
+}
+
+function filterProds() {
+  const q = prodFilter.q.toLowerCase();
+  const list = q ? allProds.filter(p=>(p.product_title||'').toLowerCase().includes(q)||(p.sku_id||'').toLowerCase().includes(q)||(p.brand||'').toLowerCase().includes(q)) : allProds;
+  const el = document.getElementById('prods-body');
+  if(!list.length){el.innerHTML='<div class="empty">No products found. Load demo data or upload a CSV.</div>';return;}
+  el.innerHTML=`<div class="card" style="padding:0;overflow-x:auto"><table>
+    <thead><tr><th>SKU</th><th>Title</th><th>Brand</th><th>Category</th><th>Price</th><th>Quality</th><th>Issues</th><th>Stock</th><th></th></tr></thead>
+    <tbody>${list.map(p=>{
+      const sc=p.quality_score||0;
+      return`<tr>
+        <td><code style="font-size:11px">${esc(p.sku_id)}</code></td>
+        <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.product_title)||'<span style="color:#aaa">—</span>'}</td>
+        <td>${esc(p.brand)||'<span style="color:#aaa">—</span>'}</td>
+        <td>${esc(p.category)||'<span style="color:#aaa">—</span>'}</td>
+        <td>${p.price&&!isNaN(p.price)?'₹'+parseFloat(p.price).toLocaleString():'<span style="color:var(--accent)">Invalid</span>'}</td>
+        <td style="min-width:100px">
+          <div style="font-size:11px;font-weight:600;color:${scoreColor(sc)}">${sc}/100</div>
+          <div class="score-bar"><div style="width:${sc}%;height:100%;border-radius:4px;background:${scoreColor(sc)}"></div></div>
+        </td>
+        <td>${(p.issues||[]).slice(0,2).map(i=>sev(i.severity)).join(' ')}${(p.issues||[]).length>2?`<span class="chip">+${p.issues.length-2}</span>`:''}</td>
+        <td><span class="chip" style="background:${p.availability==='out_of_stock'?'#fde8e8':'#e8f5e9'};color:${p.availability==='out_of_stock'?'#c0392b':'#388e3c'}">${p.availability||'—'}</span></td>
+        <td><button class="btn btn-ghost btn-sm" onclick="navigate('detail','${esc(p.sku_id)}')">View →</button></td>
+      </tr>`;}).join('')}</tbody></table></div>`;
+}
+
+// ── PRODUCT DETAIL ────────────────────────────────────────────────────────────
+async function renderDetail(skuId) {
+  document.getElementById('content').innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    const p = await api('/products/'+encodeURIComponent(skuId));
+    const a = p.price_analysis; const te = p.title_enhancement;
+    const issues = p.issues||[];
+    document.getElementById('content').innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <button class="btn btn-ghost btn-sm" onclick="navigate('products')">← Back</button>
+        <b style="font-size:15px;color:var(--primary);flex:1">${esc(p.product_title)||'Untitled Product'}</b>
+        <div style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;border:4px solid ${scoreColor(p.quality_score||0)};color:${scoreColor(p.quality_score||0)}">${p.quality_score||0}</div>
+      </div>
+      <div class="detail-grid">
+        <div>
+          <div class="card">
+            <div class="card-title">Product Details</div>
+            ${['product_title','brand','category','price','mrp','availability','color','size','material'].map(k=>`
+              <div class="attr-row"><div class="attr-key">${k.replace(/_/g,' ').toUpperCase()}</div>
+              <div style="flex:1;color:${p[k]?'#333':'#bbb'}">${esc(p[k])||'—'}</div></div>`).join('')}
+            ${p.description?`<div class="attr-row"><div class="attr-key">DESCRIPTION</div><div style="flex:1;font-size:13px;color:#444">${esc(p.description)}</div></div>`:''}
+            <div class="attr-row"><div class="attr-key">SOURCE</div><span class="chip">${p.source||'manual'}</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title">⚠️ Listing Issues (${issues.length})</div>
+            ${issues.length===0?'<div style="color:var(--success);font-size:13px">✓ No issues — listing looks great!</div>':
+              issues.map(i=>`<div style="display:flex;gap:8px;margin-bottom:9px;padding:9px;background:#fafbfc;border-radius:6px;border-left:3px solid ${i.severity==='HIGH'?'var(--accent)':i.severity==='MEDIUM'?'var(--warn)':'var(--success)'}">
+                ${sev(i.severity)}
+                <div><div style="font-size:13px;font-weight:500">${esc(i.message)}</div>
+                <div style="font-size:12px;color:#666;margin-top:2px">💡 ${esc(i.suggested_fix)}</div></div>
+              </div>`).join('')}
+          </div>
+          <div class="card">
+            <div class="card-title">✨ Title Enhancement</div>
+            ${te?`
+              <div class="attr-row"><div class="attr-key">ORIGINAL</div><div style="flex:1;color:#666">${esc(te.original_title)}</div></div>
+              <div class="attr-row"><div class="attr-key">ENHANCED</div><div style="flex:1;font-weight:600;color:var(--primary)">${esc(te.enhanced_title)}</div></div>
+              <div class="attr-row"><div class="attr-key">KEYWORDS</div><div style="flex:1">${(te.suggested_keywords||[]).map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</div></div>
+              <div class="attr-row"><div class="attr-key">REASON</div><div style="flex:1;font-size:12px;color:#555">${esc(te.reason)}</div></div>
+            `:`<div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:13px;color:#888">Not yet enhanced for this product.</span>
+              <button class="btn btn-primary btn-sm" onclick="enhanceTitleFor('${esc(skuId)}')">✨ Enhance Now</button>
+            </div>`}
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title">💰 Competitor Prices</div>
+            ${a?`
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px">
+                ${[['Our Price','₹'+a.our_price?.toLocaleString()],['Lowest','₹'+(a.lowest||0).toLocaleString()],['Highest','₹'+(a.highest||0).toLocaleString()],['Average','₹'+(a.average||0).toLocaleString()]].map(([l,v])=>`
+                  <div style="background:#f8f9fa;border-radius:6px;padding:7px;text-align:center">
+                    <div style="font-size:14px;font-weight:700">${v}</div>
+                    <div style="font-size:11px;color:#666">${l}</div>
+                  </div>`).join('')}
+              </div>
+              <div style="padding:8px;border-radius:6px;background:${a.pct_diff>10?'#fde8e8':a.pct_diff<-10?'#e8f5e9':'#e3f2fd'};font-size:12px;margin-bottom:10px">
+                <b>Gap:</b> ₹${a.gap} (${a.pct_diff}%)<br><b>Action:</b> ${esc(a.recommended_action)}
+              </div>
+              <table><thead><tr><th>Platform</th><th>Price</th></tr></thead>
+              <tbody>${(a.records||[]).map(r=>`<tr><td>${esc(r.platform)}</td><td>₹${parseFloat(r.competitor_price).toLocaleString()}</td></tr>`).join('')}</tbody></table>
+            `:'<div style="font-size:13px;color:#aaa">No competitor prices for this product.</div>'}
+          </div>
+        </div>
+      </div>`;
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function enhanceTitleFor(skuId) {
+  try { await api('/products/'+encodeURIComponent(skuId)+'/enhance-title',{method:'POST'}); toast('Title enhanced!','success'); renderDetail(skuId); }
+  catch(e) { toast(e.message,'error'); }
+}
+
+// ── COMPETITORS ───────────────────────────────────────────────────────────────
+function renderCompetitors() {
+  document.getElementById('content').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <b style="font-size:15px;color:var(--primary)">Competitor Price Comparison</b>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="showManualModal()">➕ Add Manual Price</button>
+        <button class="btn btn-primary btn-sm" onclick="refreshPrices()">↻ Refresh Prices</button>
+      </div>
+    </div>
+    <div id="comp-body"><div class="empty">Loading…</div></div>`;
+  loadCompetitors();
+}
+
+async function loadCompetitors() {
+  try {
+    const r = await api('/products');
+    const prods = (r.products||[]).filter(p=>p.price_analysis);
+    const el = document.getElementById('comp-body');
+    if(!prods.length){el.innerHTML='<div class="empty">No competitor prices yet. Load demo data or upload a competitor CSV.</div>';return;}
+    el.innerHTML = prods.map(p=>{
+      const a=p.price_analysis;
+      const ac=a.recommended_action?.startsWith('REDUCE')?'var(--accent)':a.recommended_action?.startsWith('OPP')?'var(--success)':'var(--info)';
+      return`<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+          <div><div style="font-weight:600;font-size:14px">${esc(p.product_title)||p.sku_id}</div><code style="font-size:11px;color:#999">${esc(p.sku_id)}</code></div>
+          <span style="padding:3px 10px;border-radius:6px;font-size:12px;font-weight:600;background:${ac}22;color:${ac}">${(a.recommended_action||'').split('—')[0]?.trim()}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:10px">
+          ${[['Our Price',a.our_price,true],['Lowest',a.lowest,'',{color:'var(--success)'}],['Highest',a.highest,'',{color:'var(--accent)'}],['Average',a.average],['Gap ₹',a.gap,'',{color:a.gap>0?'var(--accent)':'var(--success)'}]].map(([l,v,,s])=>`
+            <div style="text-align:center;padding:7px;background:#f8f9fa;border-radius:6px">
+              <div style="font-size:14px;font-weight:600;color:${s?.color||'#333'}">₹${parseFloat(v||0).toLocaleString()}</div>
+              <div style="font-size:11px;color:#666">${l}</div>
+            </div>`).join('')}
+        </div>
+        <div style="font-size:12px;padding:7px;border-radius:6px;border-left:3px solid ${ac};background:${ac}11">${esc(a.recommended_action)}</div>
+        <div style="margin-top:8px">${(a.records||[]).map(r=>`<span class="chip"><b>${esc(r.platform)}</b> ₹${parseFloat(r.competitor_price).toLocaleString()}</span>`).join('')}</div>
+      </div>`;}).join('');
+  } catch(e){toast(e.message,'error');}
+}
+
+async function refreshPrices() {
+  try { const r=await api('/competitor-prices/refresh',{method:'POST'}); toast('Refresh started: '+r.job_id.slice(0,8),'info'); setTimeout(loadCompetitors,3500); }
+  catch(e){toast(e.message,'error');}
+}
+
+function showManualModal() {
+  const m=document.createElement('div'); m.className='modal-bg'; m.id='manual-modal';
+  m.innerHTML=`<div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">➕ Add Manual Competitor Price</div>
+    <div class="row2">
+      <div class="fg"><label>SKU ID</label><input id="m-sku"/></div>
+      <div class="fg"><label>Platform</label><select id="m-plat">${['Amazon','Myntra','Ajio','Meesho','TataCliq','NykaaFashion'].map(p=>`<option>${p}</option>`).join('')}</select></div>
+    </div>
+    <div class="row2">
+      <div class="fg"><label>Competitor Price (₹)</label><input type="number" id="m-price"/></div>
+      <div class="fg"><label>Competitor URL (optional)</label><input id="m-url"/></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-ghost" onclick="document.getElementById('manual-modal').remove()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitManual()">Add Price</button>
+    </div>
+  </div>`;
+  m.onclick=()=>m.remove();
+  document.body.appendChild(m);
+}
+
+async function submitManual() {
+  const body={sku_id:document.getElementById('m-sku').value,platform:document.getElementById('m-plat').value,competitor_price:parseFloat(document.getElementById('m-price').value),competitor_url:document.getElementById('m-url').value};
+  try{ await api('/competitor-prices/manual',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); toast('Price added','success'); document.getElementById('manual-modal')?.remove(); loadCompetitors(); }
+  catch(e){toast(e.message,'error');}
+}
+
+// ── ALERTS ────────────────────────────────────────────────────────────────────
+let alertFilter='';
+function renderAlerts() {
+  document.getElementById('content').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+      <b style="font-size:15px;color:var(--primary)">Alerts & Notifications</b>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${['','HIGH','MEDIUM','LOW'].map(s=>`<button class="btn btn-sm ${alertFilter===s?'btn-primary':'btn-ghost'}" onclick="alertFilter='${s}';renderAlerts()">${s||'All'}</button>`).join('')}
+        <button class="btn btn-ghost btn-sm" onclick="markAllRead()">✓ Mark All Read</button>
+      </div>
+    </div>
+    <div id="alerts-body"><div class="empty">Loading…</div></div>`;
+  loadAlerts();
+}
+
+async function loadAlerts() {
+  try {
+    let url='/alerts'; if(alertFilter) url+='?severity='+alertFilter;
+    const r=await api(url); const al=r.alerts||[];
+    unreadCount=r.unread||0; renderNav();
+    const el=document.getElementById('alerts-body');
+    if(!al.length){el.innerHTML='<div class="empty">No alerts'+( alertFilter?` with severity ${alertFilter}`:'')+'. Everything looks good!</div>';return;}
+    el.innerHTML=al.map(a=>`
+      <div class="alert-item ${a.severity} ${a.is_read?'':'unread'}" style="cursor:${a.is_read?'default':'pointer'}" onclick="${a.is_read?'':'markRead(\''+a.alert_id+'\')'}">
+        ${sev(a.severity)}
+        <div style="flex:1">
+          <div style="font-size:13px">${esc(a.message)}</div>
+          <div style="font-size:11px;color:#888;margin-top:3px">${a.type} · ${new Date(a.created_at).toLocaleString()} · SKU: ${esc(a.sku_id)}</div>
+        </div>
+        ${!a.is_read?`<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();markRead('${a.alert_id}')">✓</button>`:''}
+      </div>`).join('');
+  } catch(e){toast(e.message,'error');}
+}
+
+async function markRead(id) {
+  try{ await api('/alerts/'+id+'/read',{method:'POST'}); loadAlerts(); }catch(e){}
+}
+async function markAllRead() {
+  try{ await api('/alerts/mark-all-read',{method:'POST'}); toast('All marked read','success'); loadAlerts(); }catch(e){}
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+api('/alerts').then(r=>{unreadCount=r.unread||0;renderNav();}).catch(()=>{});
+setInterval(()=>api('/alerts').then(r=>{unreadCount=r.unread||0;renderNav();}).catch(()=>{}),10000);
+navigate('upload');
+</script>
+</body>
+</html>

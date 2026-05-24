@@ -1,0 +1,8 @@
+sku_id,product_title,brand,category,price,mrp,availability,description,image_url,product_url,color,size,material
+SHOE001,Nike Blue Lightweight Running Shoes for Men,Nike,Shoes,3999,4999,in_stock,High-performance running shoes with breathable mesh upper and cushioned midsole for maximum comfort and performance.,https://example.com/nike-blue-shoes.jpg,https://flipkart.com/shoe001,Blue,UK 9,Mesh
+DRESS001,Red Floral Wrap Dress,Zara,Dresses,1799,2499,in_stock,Elegant wrap dress with floral pattern, suitable for parties and casual outings.,https://example.com/red-dress.jpg,https://flipkart.com/dress001,Red,M,Cotton
+BAG001,,Puma,Bags,abc,1299,out_of_stock,,,,,30L,Polyester
+SHIRT001,Allen Solly,Allen Solly,Shirts,1299,999,in_stock,,,,,L,Cotton
+WATCH001,Fastrack Casual Watch Black Dial Men,Fastrack,Watches,1899,2499,in_stock,Stylish casual watch with black dial and stainless steel strap. Water resistant up to 30m.,https://example.com/fastrack-watch.jpg,https://flipkart.com/watch001,Black,Free Size,Stainless Steel
+PHONE001,Samsung Galaxy A54 5G 128GB,Samsung,Smartphones,28999,34999,in_stock,5G smartphone with 50MP camera and 5000mAh battery life.,https://example.com/samsung-a54.jpg,https://flipkart.com/phone001,Awesome Violet,128GB,Gorilla Glass
+LAPTOP001,HP Pavilion 15,HP,Laptops,55000,65000,in_stock,,,,,15 inch,Aluminium

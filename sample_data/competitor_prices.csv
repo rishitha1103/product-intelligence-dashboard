@@ -1,0 +1,13 @@
+sku_id,product_name,platform,competitor_url,competitor_price,currency,last_checked_at
+SHOE001,Nike Blue Running Shoes,Amazon,https://amazon.in/nike-shoe-001,3499,INR,2026-05-22
+SHOE001,Nike Blue Running Shoes,Myntra,https://myntra.com/nike-shoe-001,3799,INR,2026-05-22
+SHOE001,Nike Blue Running Shoes,Ajio,https://ajio.com/nike-shoe-001,3599,INR,2026-05-22
+DRESS001,Red Floral Wrap Dress,Ajio,https://ajio.com/dress-001,1599,INR,2026-05-22
+DRESS001,Red Floral Wrap Dress,Meesho,https://meesho.com/dress-001,1399,INR,2026-05-22
+DRESS001,Red Floral Wrap Dress,NykaaFashion,https://nykaafashion.com/dress-001,1699,INR,2026-05-22
+WATCH001,Fastrack Watch,Amazon,https://amazon.in/fastrack-001,1750,INR,2026-05-22
+WATCH001,Fastrack Watch,Myntra,https://myntra.com/fastrack-001,1850,INR,2026-05-22
+PHONE001,Samsung Galaxy A54,Amazon,https://amazon.in/samsung-a54,27999,INR,2026-05-22
+PHONE001,Samsung Galaxy A54,Croma,https://croma.com/samsung-a54,29499,INR,2026-05-22
+LAPTOP001,HP Pavilion 15,Amazon,https://amazon.in/hp-pavilion,52000,INR,2026-05-22
+LAPTOP001,HP Pavilion 15,Croma,https://croma.com/hp-pavilion,54500,INR,2026-05-22
